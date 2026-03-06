@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlacePro — Placement Guidance</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --cream: #f5f0e8;
+    --gold: #c8922a;
+    --gold-light: #e8b84b;
+    --rust: #c0392b;
+    --sage: #4a7c59;
+    --slate: #2c3e50;
+    --mist: #e8e4dc;
+    --white: #ffffff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(245,240,232,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(200,146,42,0.2);
+    transition: all .3s;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight: 900;
+    letter-spacing: -1px;
+    color: var(--ink);
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: var(--ink);
+    font-size: .88rem; font-weight: 500; letter-spacing: .04em;
+    text-transform: uppercase;
+    position: relative; padding-bottom: 2px;
+    transition: color .2s;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1.5px; background: var(--gold);
+    transition: width .3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    background: var(--ink); color: var(--cream) !important;
+    padding: .5rem 1.4rem; border-radius: 2px;
+    transition: background .2s, color .2s !important;
+  }
+  .nav-cta:hover { background: var(--gold) !important; color: var(--ink) !important; }
+  .nav-cta::after { display: none !important; }
+
+  /* Hamburger */
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; }
+  .hamburger span { width: 24px; height: 2px; background: var(--ink); transition: all .3s; }
+  .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+  /* Mobile Menu */
+  .mobile-menu {
+    display: none; position: fixed; inset: 0; z-index: 99;
+    background: var(--cream); flex-direction: column;
+    align-items: center; justify-content: center; gap: 2rem;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; text-decoration: none; color: var(--ink);
+    transition: color .2s;
+  }
+  .mobile-menu a:hover { color: var(--gold); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh; display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 80px;
+    overflow: hidden;
+  }
+  .hero-left {
+    padding: 6rem 3rem 6rem 4rem;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: .6rem;
+    font-size: .78rem; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--gold); font-weight: 600; margin-bottom: 2rem;
+  }
+  .hero-eyebrow::before {
+    content: ''; width: 32px; height: 1.5px; background: var(--gold);
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 5vw, 4.8rem);
+    font-weight: 900; line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 1.8rem;
+  }
+  .hero h1 em { color: var(--gold); font-style: italic; }
+  .hero-desc {
+    font-size: 1.05rem; line-height: 1.75;
+    color: #444; max-width: 420px; margin-bottom: 2.8rem;
+    font-weight: 300;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--ink); color: var(--cream);
+    padding: .85rem 2.2rem; border-radius: 2px;
+    text-decoration: none; font-size: .9rem; font-weight: 600;
+    letter-spacing: .05em; text-transform: uppercase;
+    transition: background .2s, transform .2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--gold); transform: translateY(-2px); }
+  .btn-secondary {
+    border: 1.5px solid var(--ink); color: var(--ink);
+    padding: .85rem 2.2rem; border-radius: 2px;
+    text-decoration: none; font-size: .9rem; font-weight: 600;
+    letter-spacing: .05em; text-transform: uppercase;
+    transition: all .2s; display: inline-block;
+  }
+  .btn-secondary:hover { background: var(--ink); color: var(--cream); transform: translateY(-2px); }
+
+  .hero-stats {
+    display: flex; gap: 2.5rem; margin-top: 3.5rem;
+    padding-top: 2.5rem; border-top: 1px solid var(--mist);
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; font-weight: 900; color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label { font-size: .78rem; color: #666; text-transform: uppercase; letter-spacing: .08em; margin-top: .3rem; }
+
+  .hero-right {
+    background: var(--ink);
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-pattern {
+    position: absolute; inset: 0; opacity: .06;
+    background-image: repeating-linear-gradient(
+      45deg, var(--gold) 0, var(--gold) 1px, transparent 0, transparent 50%
+    );
+    background-size: 20px 20px;
+  }
+  .hero-card {
+    position: relative; z-index: 1;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(200,146,42,.3);
+    border-radius: 4px; padding: 2.5rem;
+    width: 80%; max-width: 380px;
+    animation: float 5s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  .card-tag {
+    font-size: .7rem; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1.5rem;
+  }
+  .card-company {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 700; color: var(--white);
+    margin-bottom: .4rem;
+  }
+  .card-role { font-size: .9rem; color: rgba(255,255,255,.6); margin-bottom: 1.5rem; }
+  .card-package {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem; font-weight: 900; color: var(--gold-light);
+    line-height: 1;
+  }
+  .card-pkg-label { font-size: .78rem; color: rgba(255,255,255,.5); margin-top: .3rem; margin-bottom: 2rem; }
+  .card-skills { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .skill-tag {
+    background: rgba(200,146,42,.15); border: 1px solid rgba(200,146,42,.3);
+    color: var(--gold-light); padding: .3rem .8rem; border-radius: 2px;
+    font-size: .75rem; letter-spacing: .06em;
+  }
+  .hero-orb {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,146,42,.3), transparent 70%);
+  }
+  .hero-orb-1 { width: 400px; height: 400px; top: -100px; right: -100px; }
+  .hero-orb-2 { width: 300px; height: 300px; bottom: -80px; left: -60px; }
+
+  /* ── SECTION SHARED ── */
+  section { padding: 6rem 4rem; }
+  .section-label {
+    font-size: .78rem; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--gold); font-weight: 600; margin-bottom: 1rem;
+    display: flex; align-items: center; gap: .6rem;
+  }
+  .section-label::before { content: ''; width: 24px; height: 1.5px; background: var(--gold); }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 900; letter-spacing: -1.5px; line-height: 1.1;
+    margin-bottom: 1.2rem;
+  }
+  .section-sub { font-size: 1rem; color: #555; line-height: 1.7; max-width: 520px; font-weight: 300; }
+
+  /* ── PROCESS ── */
+  .process { background: var(--ink); color: var(--white); }
+  .process .section-sub { color: rgba(255,255,255,.55); }
+  .process-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2rem; margin-top: 4rem;
+  }
+  .process-step {
+    border: 1px solid rgba(200,146,42,.2);
+    padding: 2rem; border-radius: 4px;
+    transition: border-color .3s, transform .3s;
+    position: relative; overflow: hidden;
+  }
+  .process-step::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(200,146,42,.08), transparent);
+    opacity: 0; transition: opacity .3s;
+  }
+  .process-step:hover { border-color: var(--gold); transform: translateY(-4px); }
+  .process-step:hover::before { opacity: 1; }
+  .step-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem; font-weight: 900;
+    color: rgba(200,146,42,.2); line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .step-icon { font-size: 1.6rem; margin-bottom: 1rem; }
+  .step-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; font-weight: 700; color: var(--white);
+    margin-bottom: .6rem;
+  }
+  .step-desc { font-size: .88rem; color: rgba(255,255,255,.55); line-height: 1.65; }
+
+  /* ── RESOURCES ── */
+  .resources { background: var(--mist); }
+  .resources-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem; margin-top: 4rem;
+  }
+  .resource-card {
+    background: var(--white); border-radius: 4px;
+    padding: 2rem; border: 1px solid transparent;
+    transition: border-color .3s, transform .3s, box-shadow .3s;
+    cursor: pointer;
+  }
+  .resource-card:hover {
+    border-color: var(--gold); transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(200,146,42,.12);
+  }
+  .resource-icon {
+    width: 48px; height: 48px; border-radius: 4px;
+    background: var(--cream); display: flex; align-items: center;
+    justify-content: center; font-size: 1.4rem; margin-bottom: 1.2rem;
+  }
+  .resource-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem; font-weight: 700; margin-bottom: .5rem;
+  }
+  .resource-desc { font-size: .88rem; color: #666; line-height: 1.65; margin-bottom: 1.2rem; }
+  .resource-link {
+    font-size: .8rem; color: var(--gold); font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase;
+    text-decoration: none; display: inline-flex; align-items: center; gap: .4rem;
+    transition: gap .2s;
+  }
+  .resource-link:hover { gap: .8rem; }
+
+  /* ── TIPS ── */
+  .tips { background: var(--white); }
+  .tips-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; margin-top: 4rem; }
+  .tips-list { display: flex; flex-direction: column; gap: 1.2rem; }
+  .tip-item {
+    display: flex; gap: 1.2rem; align-items: flex-start;
+    padding: 1.2rem; border-radius: 4px;
+    transition: background .2s; cursor: default;
+  }
+  .tip-item:hover { background: var(--cream); }
+  .tip-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 900; color: var(--gold);
+    min-width: 36px; line-height: 1;
+  }
+  .tip-text strong { display: block; font-size: .95rem; font-weight: 600; margin-bottom: .3rem; }
+  .tip-text p { font-size: .86rem; color: #666; line-height: 1.6; }
+  .tips-visual {
+    background: var(--ink); border-radius: 4px;
+    padding: 2.5rem; color: var(--white);
+    position: sticky; top: 100px;
+  }
+  .tips-visual h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 700; margin-bottom: 1.8rem;
+  }
+  .skill-bar-item { margin-bottom: 1.2rem; }
+  .skill-bar-header { display: flex; justify-content: space-between; margin-bottom: .5rem; }
+  .skill-bar-name { font-size: .85rem; color: rgba(255,255,255,.8); }
+  .skill-bar-pct { font-size: .85rem; color: var(--gold); font-weight: 600; }
+  .skill-bar-track {
+    height: 6px; background: rgba(255,255,255,.1); border-radius: 3px; overflow: hidden;
+  }
+  .skill-bar-fill {
+    height: 100%; background: linear-gradient(to right, var(--gold), var(--gold-light));
+    border-radius: 3px; width: 0; transition: width 1.4s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── COMPANIES ── */
+  .companies { background: var(--cream); }
+  .company-scroll {
+    display: flex; gap: 1.5rem; margin-top: 3rem;
+    overflow-x: auto; padding-bottom: 1rem;
+    scroll-snap-type: x mandatory;
+    -ms-overflow-style: none; scrollbar-width: none;
+  }
+  .company-scroll::-webkit-scrollbar { display: none; }
+  .company-chip {
+    flex-shrink: 0; scroll-snap-align: start;
+    background: var(--white); border: 1px solid rgba(0,0,0,.1);
+    border-radius: 4px; padding: 1rem 1.6rem;
+    display: flex; align-items: center; gap: .8rem;
+    transition: border-color .2s, transform .2s;
+  }
+  .company-chip:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .company-emoji { font-size: 1.4rem; }
+  .company-name { font-weight: 600; font-size: .92rem; white-space: nowrap; }
+  .company-role { font-size: .76rem; color: #888; white-space: nowrap; }
+
+  /* ── TIMELINE ── */
+  .timeline-section { background: var(--mist); }
+  .timeline { position: relative; margin-top: 4rem; padding-left: 2rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 2px; background: linear-gradient(to bottom, var(--gold), transparent);
+  }
+  .timeline-item {
+    position: relative; padding: 0 0 3rem 2.5rem;
+    opacity: 0; transform: translateX(-20px);
+    transition: opacity .6s, transform .6s;
+  }
+  .timeline-item.visible { opacity: 1; transform: translateX(0); }
+  .timeline-dot {
+    position: absolute; left: -2rem; top: 0;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--gold); border: 3px solid var(--mist);
+    transform: translateX(-50%); margin-left: 1px;
+  }
+  .timeline-month {
+    font-size: .76rem; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--gold); font-weight: 600; margin-bottom: .4rem;
+  }
+  .timeline-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem; font-weight: 700; margin-bottom: .4rem;
+  }
+  .timeline-desc { font-size: .88rem; color: #666; line-height: 1.65; }
+
+  /* ── FAQ ── */
+  .faq { background: var(--white); }
+  .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 4rem; }
+  .faq-item {
+    border: 1px solid var(--mist); border-radius: 4px;
+    overflow: hidden;
+  }
+  .faq-question {
+    padding: 1.2rem 1.5rem; font-weight: 600; font-size: .92rem;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    transition: background .2s;
+  }
+  .faq-question:hover { background: var(--cream); }
+  .faq-chevron { transition: transform .3s; font-style: normal; }
+  .faq-item.open .faq-chevron { transform: rotate(180deg); }
+  .faq-answer {
+    max-height: 0; overflow: hidden; transition: max-height .4s ease;
+    font-size: .88rem; color: #666; line-height: 1.7;
+  }
+  .faq-answer-inner { padding: 0 1.5rem 1.2rem; }
+  .faq-item.open .faq-answer { max-height: 200px; }
+
+  /* ── CTA ── */
+  .cta-section {
+    background: var(--ink); color: var(--white);
+    text-align: center; padding: 8rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .cta-section .section-label { justify-content: center; color: var(--gold-light); }
+  .cta-section .section-label::before { background: var(--gold-light); }
+  .cta-section .section-title { color: var(--white); margin: 0 auto 1.2rem; }
+  .cta-section .section-sub { color: rgba(255,255,255,.55); margin: 0 auto 3rem; }
+  .cta-btns { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+  .btn-gold {
+    background: var(--gold); color: var(--ink);
+    padding: .9rem 2.4rem; border-radius: 2px;
+    text-decoration: none; font-size: .9rem; font-weight: 700;
+    letter-spacing: .05em; text-transform: uppercase;
+    transition: background .2s, transform .2s;
+    display: inline-block;
+  }
+  .btn-gold:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .cta-bg-orb {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, rgba(200,146,42,.15), transparent 70%);
+    pointer-events: none;
+  }
+  .cta-bg-orb-1 { width: 600px; height: 600px; top: -200px; right: -100px; }
+  .cta-bg-orb-2 { width: 400px; height: 400px; bottom: -150px; left: -50px; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #080808; color: rgba(255,255,255,.5);
+    padding: 3rem 4rem; display: flex;
+    justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem; font-weight: 900; color: var(--white);
+  }
+  .footer-logo span { color: var(--gold); }
+  footer p { font-size: .82rem; }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { color: rgba(255,255,255,.4); text-decoration: none; font-size: .82rem; transition: color .2s; }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    nav { padding: 1.2rem 2.5rem; }
+    section { padding: 5rem 2.5rem; }
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-left { padding: 6rem 2.5rem 3rem; }
+    .hero-right { height: 400px; }
+    .tips-layout { grid-template-columns: 1fr; gap: 2.5rem; }
+    .tips-visual { position: static; }
+    .faq-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    section { padding: 4rem 1.5rem; }
+    .hero-left { padding: 5rem 1.5rem 2.5rem; }
+    .hero-stats { gap: 1.5rem; flex-wrap: wrap; }
+    .process-grid { grid-template-columns: 1fr; }
+    .resources-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; text-align: center; }
+    .cta-section { padding: 5rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">Place<span>Pro</span></div>
+  <ul class="nav-links">
+    <li><a href="#process">Process</a></li>
+    <li><a href="#resources">Resources</a></li>
+    <li><a href="#tips">Tips</a></li>
+    <li><a href="#timeline">Timeline</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contact" class="nav-cta">Get Started</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#process" class="mobile-link">Process</a>
+  <a href="#resources" class="mobile-link">Resources</a>
+  <a href="#tips" class="mobile-link">Tips</a>
+  <a href="#timeline" class="mobile-link">Timeline</a>
+  <a href="#faq" class="mobile-link">FAQ</a>
+  <a href="#contact" class="mobile-link">Get Started</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Career Excellence Platform</div>
+    <h1>Land Your <em>Dream</em> Placement Today</h1>
+    <p class="hero-desc">From resume crafting to offer negotiation — a complete roadmap designed to get you placed at top companies with confidence.</p>
+    <div class="hero-btns">
+      <a href="#process" class="btn-primary">Explore Roadmap</a>
+      <a href="#resources" class="btn-secondary">Free Resources</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">94%</div>
+        <div class="stat-label">Placement Rate</div>
+      </div>
+      <div>
+        <div class="stat-num">₹18L</div>
+        <div class="stat-label">Avg. Package</div>
+      </div>
+      <div>
+        <div class="stat-num">500+</div>
+        <div class="stat-label">Partner Companies</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-pattern"></div>
+    <div class="hero-card">
+      <div class="card-tag">🎉 Latest Placement</div>
+      <div class="card-company">Google India</div>
+      <div class="card-role">Software Engineer · Bengaluru</div>
+      <div class="card-package">₹42 LPA</div>
+      <div class="card-pkg-label">Annual Package (CTC)</div>
+      <div class="card-skills">
+        <span class="skill-tag">DSA</span>
+        <span class="skill-tag">System Design</span>
+        <span class="skill-tag">Python</span>
+        <span class="skill-tag">LLD</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process reveal" id="process">
+  <div class="section-label">How It Works</div>
+  <div class="section-title">Your 6-Step Placement<br>Blueprint</div>
+  <p class="section-sub">A structured approach that transforms aspiring candidates into confident professionals ready to ace any interview.</p>
+  <div class="process-grid">
+    <div class="process-step reveal">
+      <div class="step-number">01</div>
+      <div class="step-icon">🎯</div>
+      <div class="step-title">Self Assessment</div>
+      <div class="step-desc">Identify your strengths, skill gaps, and ideal career paths through structured evaluation tools.</div>
+    </div>
+    <div class="process-step reveal">
+      <div class="step-number">02</div>
+      <div class="step-icon">📄</div>
+      <div class="step-title">Resume & Profile</div>
+      <div class="step-desc">Build ATS-optimized resumes and compelling LinkedIn profiles that attract recruiters instantly.</div>
+    </div>
+    <div class="process-step reveal">
+      <div class="step-number">03</div>
+      <div class="step-icon">💻</div>
+      <div class="step-title">Skill Development</div>
+      <div class="step-desc">Master DSA, system design, domain skills, and soft skills through curated learning paths.</div>
+    </div>
+    <div class="process-step reveal">
+      <div class="step-number">04</div>
+      <div class="step-icon">🤝</div>
+      <div class="step-title">Mock Interviews</div>
+      <div class="step-desc">Practice with real interview simulations across technical, HR, and managerial rounds.</div>
+    </div>
+    <div class="process-step reveal">
+      <div class="step-number">05</div>
+      <div class="step-icon">🏢</div>
+      <div class="step-title">Company Research</div>
+      <div class="step-desc">Deep-dive into target companies — culture, interview patterns, and role expectations.</div>
+    </div>
+    <div class="process-step reveal">
+      <div class="step-number">06</div>
+      <div class="step-icon">💼</div>
+      <div class="step-title">Offer & Negotiate</div>
+      <div class="step-desc">Evaluate offers strategically and negotiate packages with data-backed confidence.</div>
+    </div>
+  </div>
+</section>
+
+<!-- RESOURCES -->
+<section class="resources reveal" id="resources">
+  <div class="section-label">Free Resources</div>
+  <div class="section-title">Everything You Need<br>to Succeed</div>
+  <p class="section-sub">Carefully curated materials — completely free — to sharpen every aspect of your placement preparation.</p>
+  <div class="resources-grid">
+    <div class="resource-card reveal">
+      <div class="resource-icon">📘</div>
+      <div class="resource-title">DSA Cheat Sheets</div>
+      <div class="resource-desc">Concise reference cards for arrays, trees, graphs, dynamic programming, and more — ready for last-minute revision.</div>
+      <a href="#" class="resource-link">Download Free →</a>
+    </div>
+    <div class="resource-card reveal">
+      <div class="resource-icon">🗂️</div>
+      <div class="resource-title">Resume Templates</div>
+      <div class="resource-desc">ATS-friendly, professionally designed templates for freshers and experienced candidates across domains.</div>
+      <a href="#" class="resource-link">Get Templates →</a>
+    </div>
+    <div class="resource-card reveal">
+      <div class="resource-icon">🎙️</div>
+      <div class="resource-title">Interview Q&A Bank</div>
+      <div class="resource-desc">1000+ curated questions with model answers — behavioral, technical, and HR rounds for top companies.</div>
+      <a href="#" class="resource-link">Access Now →</a>
+    </div>
+    <div class="resource-card reveal">
+      <div class="resource-icon">📊</div>
+      <div class="resource-title">Salary Insights</div>
+      <div class="resource-desc">Real compensation data across roles, cities, and companies — know your worth before the negotiation.</div>
+      <a href="#" class="resource-link">Explore Data →</a>
+    </div>
+    <div class="resource-card reveal">
+      <div class="resource-icon">🧠</div>
+      <div class="resource-title">Aptitude Drills</div>
+      <div class="resource-desc">Timed practice sets for quantitative reasoning, logical ability, and verbal skills — mirror actual tests.</div>
+      <a href="#" class="resource-link">Start Practice →</a>
+    </div>
+    <div class="resource-card reveal">
+      <div class="resource-icon">🗺️</div>
+      <div class="resource-title">Study Roadmaps</div>
+      <div class="resource-desc">Week-by-week plans tailored for 30, 60, and 90-day preparation windows before your placement season.</div>
+      <a href="#" class="resource-link">View Roadmaps →</a>
+    </div>
+  </div>
+</section>
+
+<!-- TIPS -->
+<section class="tips reveal" id="tips">
+  <div class="section-label">Pro Tips</div>
+  <div class="section-title">Insider Secrets from<br>Placed Students</div>
+  <p class="section-sub">Practical, battle-tested advice that makes the difference between getting screened out and getting an offer.</p>
+  <div class="tips-layout">
+    <div class="tips-list">
+      <div class="tip-item reveal">
+        <div class="tip-num">01</div>
+        <div class="tip-text">
+          <strong>Solve 150+ LeetCode problems strategically</strong>
+          <p>Focus on patterns — sliding window, two pointers, BFS/DFS — not random grinding. Quality over quantity.</p>
+        </div>
+      </div>
+      <div class="tip-item reveal">
+        <div class="tip-num">02</div>
+        <div class="tip-text">
+          <strong>Build 2–3 impactful projects, not 10 toy ones</strong>
+          <p>Recruiters want depth. Full-stack projects with real users, deployed live, beat a portfolio of tutorials.</p>
+        </div>
+      </div>
+      <div class="tip-item reveal">
+        <div class="tip-num">03</div>
+        <div class="tip-text">
+          <strong>Prepare STAR-format behavioral stories</strong>
+          <p>Every HR question has a structure. Pre-craft 8–10 situation-task-action-result stories before interviews.</p>
+        </div>
+      </div>
+      <div class="tip-item reveal">
+        <div class="tip-num">04</div>
+        <div class="tip-text">
+          <strong>Network 30 days before applications open</strong>
+          <p>Connect with employees at target companies on LinkedIn. Referrals can skip 2 screening rounds.</p>
+        </div>
+      </div>
+      <div class="tip-item reveal">
+        <div class="tip-num">05</div>
+        <div class="tip-text">
+          <strong>Never reveal the first number in salary negotiation</strong>
+          <p>Let the employer anchor first. Use market data to counter with confidence — most offers have 15–25% room.</p>
+        </div>
+      </div>
+      <div class="tip-item reveal">
+        <div class="tip-num">06</div>
+        <div class="tip-text">
+          <strong>Do mock interviews out loud, not in your head</strong>
+          <p>Verbal articulation of logic is a distinct skill. Practice with peers or record yourself every week.</p>
+        </div>
+      </div>
+    </div>
+    <div class="tips-visual reveal">
+      <h3>Skills Recruiters Prioritize</h3>
+      <div class="skill-bar-item">
+        <div class="skill-bar-header"><span class="skill-bar-name">Problem Solving / DSA</span><span class="skill-bar-pct">92%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="92"></div></div>
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-header"><span class="skill-bar-name">Communication Skills</span><span class="skill-bar-pct">85%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="85"></div></div>
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-header"><span class="skill-bar-name">Project Experience</span><span class="skill-bar-pct">80%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="80"></div></div>
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-header"><span class="skill-bar-name">System Design</span><span class="skill-bar-pct">74%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="74"></div></div>
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-header"><span class="skill-bar-name">Domain Knowledge</span><span class="skill-bar-pct">68%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="68"></div></div>
+      </div>
+      <div class="skill-bar-item">
+        <div class="skill-bar-header"><span class="skill-bar-name">Cultural Fit / Attitude</span><span class="skill-bar-pct">60%</span></div>
+        <div class="skill-bar-track"><div class="skill-bar-fill" data-width="60"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPANIES -->
+<section class="companies reveal">
+  <div class="section-label">Top Recruiters</div>
+  <div class="section-title">Companies Actively<br>Hiring Through Us</div>
+  <div class="company-scroll">
+    <div class="company-chip"><span class="company-emoji">🔵</span><div><div class="company-name">Google</div><div class="company-role">SWE · ML Engineer</div></div></div>
+    <div class="company-chip"><span class="company-emoji">🟠</span><div><div class="company-name">Amazon</div><div class="company-role">SDE · PM · Analyst</div></div></div>
+    <div class="company-chip"><span class="company-emoji">🔷</span><div><div class="company-name">Microsoft</div><div class="company-role">SWE · Cloud · DevOps</div></div></div>
+    <div class="company-chip"><span class="company-emoji">🟣</span><div><div class="company-name">Flipkart</div><div class="company-role">SDE · Data Engineer</div></div></div>
+    <div class="company-chip"><span class="company-emoji">🔴</span><div><div class="company-name">Swiggy</div><div class="company-role">Backend · iOS · Android</div></div></div>
+    <div class="company-chip"><span class="company-emoji">🟡</span><div><div class="company-name">Razorpay</div><div class="company-role">SDE · Fintech Analyst</div></div></div>
+    <div class="company-chip"><span class="company-emoji">🟢</span><div><div class="company-name">Zepto</div><div class="company-role">Growth · Tech</div></div></div>
+    <div class="company-chip"><span class="company-emoji">🔵</span><div><div class="company-name">Infosys</div><div class="company-role">Analyst · Developer</div></div></div>
+    <div class="company-chip"><span class="company-emoji">🟠</span><div><div class="company-name">TCS</div><div class="company-role">Software · Consulting</div></div></div>
+    <div class="company-chip"><span class="company-emoji">⚫</span><div><div class="company-name">Meesho</div><div class="company-role">SDE · Data Science</div></div></div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="timeline-section reveal" id="timeline">
+  <div class="section-label">Preparation Timeline</div>
+  <div class="section-title">Your 90-Day Placement<br>Battle Plan</div>
+  <p class="section-sub">A week-by-week countdown to walk into placement season fully prepared.</p>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-month">Day 1–15 · Foundation</div>
+      <div class="timeline-title">Resume, LinkedIn & Self Assessment</div>
+      <div class="timeline-desc">Polish your resume to ATS standards, optimize your LinkedIn, and take stock of skills you need to develop. Set 3 target companies.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-month">Day 16–40 · Technical Deep-Dive</div>
+      <div class="timeline-title">DSA, Core CS & Domain Skills</div>
+      <div class="timeline-desc">Solve 2–3 LeetCode problems daily. Revise DBMS, OS, Networks. Build or polish one portfolio project. Start system design basics.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-month">Day 41–60 · Interview Prep</div>
+      <div class="timeline-title">Mock Rounds & Behavioral Stories</div>
+      <div class="timeline-desc">Do 3 mock interviews per week. Craft STAR stories for top 10 HR questions. Practice group discussions and case studies.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-month">Day 61–80 · Company Focus</div>
+      <div class="timeline-title">Company Research & Networking</div>
+      <div class="timeline-desc">Research shortlisted companies deeply. Connect with employees. Tailor your resume for each role. Apply with referrals where possible.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-month">Day 81–90 · Final Sprint</div>
+      <div class="timeline-title">Revision, Applications & Offers</div>
+      <div class="timeline-desc">Revise key concepts. Apply aggressively. Follow up with recruiters. Negotiate offers using salary benchmarks. Sign your dream offer! 🎉</div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq reveal" id="faq">
+  <div class="section-label">FAQ</div>
+  <div class="section-title">Common Questions<br>Answered</div>
+  <div class="faq-grid">
+    <div class="faq-item">
+      <div class="faq-question">When should I start placement preparation? <em class="faq-chevron">▾</em></div>
+      <div class="faq-answer"><div class="faq-answer-inner">Ideally 6 months before your placement season. However, a focused 90-day plan can still get you placed at top companies if you're consistent and strategic.</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">How important is CGPA for placements? <em class="faq-chevron">▾</em></div>
+      <div class="faq-answer"><div class="faq-answer-inner">Most companies have a 6.5–7.0 CGPA cutoff for shortlisting. Beyond that, your skills, projects, and interview performance matter far more than your GPA.</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">How many LeetCode problems should I solve? <em class="faq-chevron">▾</em></div>
+      <div class="faq-answer"><div class="faq-answer-inner">Quality beats quantity. 150–200 problems covering all major patterns is sufficient for most product companies. Focus on understanding patterns, not memorizing solutions.</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">Should I apply to service or product companies? <em class="faq-chevron">▾</em></div>
+      <div class="faq-answer"><div class="faq-answer-inner">Apply to both. Service companies (TCS, Infosys) offer volume and job security. Product companies (startups, FAANG) offer higher packages and faster growth. Your choice depends on risk appetite and interests.</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">How do I negotiate a salary offer? <em class="faq-chevron">▾</em></div>
+      <div class="faq-answer"><div class="faq-answer-inner">Research market rates on Glassdoor and LinkedIn Salary. Express enthusiasm for the role first, then ask if there's flexibility based on your skills and competing offers. Always negotiate — it's expected.</div></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-question">What if I don't get placed during campus season? <em class="faq-chevron">▾</em></div>
+      <div class="faq-answer"><div class="faq-answer-inner">Don't panic. Many students land great roles through off-campus drives, direct applications, referrals, and LinkedIn. Build skills, freelance, and keep applying — the job market is large.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section reveal" id="contact">
+  <div class="cta-bg-orb cta-bg-orb-1"></div>
+  <div class="cta-bg-orb cta-bg-orb-2"></div>
+  <div style="position:relative;z-index:1">
+    <div class="section-label">Get Started Today</div>
+    <div class="section-title" style="color:var(--white);max-width:600px;margin:0 auto 1.2rem">Ready to Land Your<br><em style="color:var(--gold-light);font-style:italic">Dream Job?</em></div>
+    <p class="section-sub" style="margin:0 auto 3rem">Join 10,000+ students who used PlacePro to get placed at their target companies. Start your journey — it's completely free.</p>
+    <div class="cta-btns">
+      <a href="#" class="btn-gold">Start for Free</a>
+      <a href="#resources" class="btn-secondary" style="border-color:rgba(255,255,255,.3);color:var(--white)">Browse Resources</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Place<span>Pro</span></div>
+  <p>© 2025 PlacePro. Empowering careers across India.</p>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Contact</a>
+    <a href="#">Twitter</a>
+  </div>
+</footer>
+
+<script>
+  // Hamburger Menu
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+  document.querySelectorAll('.mobile-link').forEach(link => {
+    link.addEventListener('click', () => {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+    });
+  });
+
+  // Scroll Reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        // Animate skill bars
+        entry.target.querySelectorAll('.skill-bar-fill').forEach(bar => {
+          bar.style.width = bar.dataset.width + '%';
+        });
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal, .timeline-item').forEach(el => observer.observe(el));
+
+  // FAQ Accordion
+  document.querySelectorAll('.faq-question').forEach(question => {
+    question.addEventListener('click', () => {
+      const item = question.parentElement;
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+
+  // Navbar scroll shadow
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').style.boxShadow =
+      window.scrollY > 20 ? '0 4px 24px rgba(0,0,0,.08)' : 'none';
+  });
+</script>
+</body>
+</html>
